@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - ShopHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .product-card:hover { transform: translateY(-8px); }
+        .chat-widget { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .chat-open { transform: scale(1); opacity: 1; }
+        .chat-closed { transform: scale(0); opacity: 0; pointer-events: none; }
+        .typing-dot { animation: typing 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .cart-badge { animation: bounce 0.5s ease; }
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- Navbar -->
+<nav class="bg-white shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <a href="index.html" class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-shopping-cart text-white text-sm"></i>
+                </div>
+                <span class="text-xl font-bold text-gray-900">ShopHub</span>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="index.html" class="text-gray-600 hover:text-blue-600 font-medium transition">Home</a>
+                <a href="shop.html" class="text-blue-600 font-medium">Shop</a>
+                <a href="admin.html" class="text-gray-600 hover:text-blue-600 font-medium transition">Admin</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="cart.html" class="relative p-2 text-gray-600 hover:text-blue-600 transition">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+                </a>
+                <a href="login.html" class="hidden md:flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-user"></i> Sign In
+                </a>
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-gray-600">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
+        <div class="px-4 py-3 space-y-2">
+            <a href="index.html" class="block px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg">Home</a>
+            <a href="shop.html" class="block px-4 py-2 text-blue-600 font-medium bg-blue-50 rounded-lg">Shop</a>
+            <a href="admin.html" class="block px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg">Admin</a>
+            <a href="login.html" class="block px-4 py-2 bg-blue-500 text-white rounded-lg text-center">Sign In</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Shop Content -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Sidebar Filters -->
+        <div class="lg:w-64 space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-filter text-gray-500"></i>
+                    <h3 class="font-semibold text-gray-900">Filters</h3>
+                </div>
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Categories</h4>
+                    <div class="space-y-2" id="category-filters"></div>
+                </div>
+                <div>
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Price Range</h4>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="price-min" value="0" class="w-20 px-2 py-1 border rounded-lg text-sm" onchange="applyFilters()">
+                        <span class="text-gray-400">-</span>
+                        <input type="number" id="price-max" value="1000" class="w-20 px-2 py-1 border rounded-lg text-sm" onchange="applyFilters()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="flex-1">
+            <div class="flex items-center justify-between mb-6">
+                <p class="text-gray-500">Showing <span id="product-count" class="font-medium text-gray-900">0</span> products</p>
+                <select id="sort-select" onchange="applyFilters()" class="border border-gray-200 rounded-lg px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
+                    <option value="featured">Featured</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Highest Rated</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="products-grid"></div>
+            <div id="no-results" class="hidden text-center py-16">
+                <p class="text-gray-500 text-lg">No products found matching your filters.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-gray-100 py-12 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-400">
+        © 2026 ShopHub. All rights reserved.
+    </div>
+</footer>
+
+<!-- Chat Widget -->
+<div class="fixed bottom-6 right-6 z-50">
+    <button onclick="toggleChat()" id="chat-btn" class="bg-blue-500 hover:bg-blue-600 text-white rounded-full p-4 shadow-lg transition-all hover:scale-110 flex items-center gap-2">
+        <i class="fas fa-comments text-xl"></i>
+        <span class="font-medium hidden sm:inline">Chat</span>
+    </button>
+    <div id="chat-window" class="chat-closed chat-widget bg-white rounded-2xl shadow-2xl w-96 h-[500px] flex flex-col overflow-hidden border border-gray-200 absolute bottom-0 right-0 origin-bottom-right">
+        <div class="bg-blue-500 text-white p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center"><i class="fas fa-robot text-xl"></i></div>
+                <div><h3 class="font-semibold">Store Assistant</h3><p class="text-xs text-blue-100">Online</p></div>
+            </div>
+            <button onclick="toggleChat()" class="text-white hover:bg-white/20 rounded-lg p-1"><i class="fas fa-times text-lg"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50" id="chat-messages">
+            <div class="flex justify-start">
+                <div class="max-w-[80%] bg-white text-gray-800 rounded-2xl rounded-bl-none px-4 py-2 shadow-sm border border-gray-100">
+                    <p class="text-sm">Hi! How can I help you today?</p>
+                    <p class="text-xs text-gray-400 mt-1">Just now</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 bg-white border-t border-gray-100">
+            <div class="flex gap-2">
+                <input type="text" id="chat-input" placeholder="Type a message..." class="flex-1 rounded-full border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none px-4 py-2" onkeypress="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()" class="bg-blue-500 hover:bg-blue-600 text-white rounded-full p-2 w-10 h-10 flex items-center justify-center transition-colors"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const allProducts = [
+    { id: 1, name: 'Wireless Headphones Pro', desc: 'Premium noise-cancelling wireless headphones with 30-hour battery life.', price: 249, originalPrice: 299, discount: 17, rating: 5, reviews: 128, category: 'electronics', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80' },
+    { id: 2, name: 'Smart Watch Ultra', desc: 'Advanced fitness tracking with GPS and health monitoring.', price: 399, rating: 4, reviews: 89, category: 'electronics', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80' },
+    { id: 3, name: 'Minimalist Backpack', desc: 'Water-resistant laptop backpack with USB charging port.', price: 79, originalPrice: 99, discount: 20, rating: 5, reviews: 256, category: 'clothing', image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&q=80' },
+    { id: 4, name: 'Mechanical Keyboard', desc: 'RGB backlit mechanical keyboard with hot-swappable switches.', price: 159, rating: 4, reviews: 67, category: 'electronics', image: 'https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=500&q=80' },
+    { id: 5, name: 'Yoga Mat Premium', desc: 'Extra thick non-slip yoga mat with carrying strap.', price: 45, rating: 5, reviews: 342, category: 'sports', image: 'https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=500&q=80' },
+    { id: 6, name: 'Ceramic Coffee Set', desc: 'Handcrafted ceramic coffee mug set of 4.', price: 65, originalPrice: 85, discount: 24, rating: 4, reviews: 156, category: 'home', image: 'https://images.unsplash.com/photo-1517256064527-07c73fcfc3ff?w=500&q=80' },
+    { id: 7, name: 'Running Shoes', desc: 'Lightweight breathable running shoes with cushioned sole.', price: 129, rating: 4, reviews: 203, category: 'sports', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80' },
+    { id: 8, name: 'Desk Lamp LED', desc: 'Adjustable LED desk lamp with wireless charging base.', price: 89, rating: 5, reviews: 78, category: 'home', image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500&q=80' },
+    { id: 9, name: 'Bluetooth Speaker', desc: 'Portable waterproof speaker with 360° sound.', price: 99, originalPrice: 129, discount: 23, rating: 5, reviews: 445, category: 'electronics', image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=500&q=80' },
+    { id: 10, name: 'Leather Wallet', desc: 'Genuine leather bifold wallet with RFID blocking.', price: 49, rating: 4, reviews: 189, category: 'clothing', image: 'https://images.unsplash.com/photo-1627123424574-724758594e93?w=500&q=80' },
+    { id: 11, name: 'Plant Stand', desc: 'Modern metal plant stand for indoor decoration.', price: 35, rating: 5, reviews: 92, category: 'home', image: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=500&q=80' },
+    { id: 12, name: 'Dumbbell Set', desc: 'Adjustable dumbbell set 5-25 lbs with storage rack.', price: 199, originalPrice: 249, discount: 20, rating: 4, reviews: 234, category: 'sports', image: 'https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=500&q=80' },
+];
+
+let selectedCategory = 'all';
+const categories = ['all', 'electronics', 'clothing', 'home', 'sports'];
+
+function getCart() { return JSON.parse(localStorage.getItem('cart') || '[]'); }
+function saveCart(cart) { localStorage.setItem('cart', JSON.stringify(cart)); updateCartBadge(); }
+function updateCartBadge() {
+    const cart = getCart();
+    const badge = document.getElementById('cart-count');
+    const total = cart.reduce((s, i) => s + i.quantity, 0);
+    if (total > 0) { badge.textContent = total; badge.classList.remove('hidden'); badge.classList.add('cart-badge'); }
+    else badge.classList.add('hidden');
+}
+function addToCart(product) {
+    let cart = getCart();
+    const existing = cart.find(item => item.id === product.id);
+    if (existing) existing.quantity++;
+    else cart.push({ ...product, quantity: 1 });
+    saveCart(cart);
+    showToast('Added to cart!');
+}
+function showToast(msg) {
+    const toast = document.createElement('div');
+    toast.className = 'fixed bottom-24 right-6 bg-gray-900 text-white px-6 py-3 rounded-xl shadow-lg z-50 fade-in';
+    toast.innerHTML = `<i class="fas fa-check-circle text-green-400 mr-2"></i>${msg}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+}
+
+function renderCategories() {
+    const container = document.getElementById('category-filters');
+    container.innerHTML = categories.map(cat => `
+        <button onclick="selectCategory('${cat}')" class="block w-full text-left px-3 py-2 rounded-lg text-sm capitalize transition-colors ${selectedCategory === cat ? 'bg-blue-500 text-white' : 'text-gray-600 hover:bg-gray-50'}">
+            ${cat}
+        </button>
+    `).join('');
+}
+
+function selectCategory(cat) {
+    selectedCategory = cat;
+    renderCategories();
+    applyFilters();
+}
+
+function applyFilters() {
+    const min = Number(document.getElementById('price-min').value) || 0;
+    const max = Number(document.getElementById('price-max').value) || 10000;
+    const sort = document.getElementById('sort-select').value;
+
+    let filtered = allProducts.filter(p => (selectedCategory === 'all' || p.category === selectedCategory) && p.price >= min && p.price <= max);
+
+    if (sort === 'price-low') filtered.sort((a, b) => a.price - b.price);
+    else if (sort === 'price-high') filtered.sort((a, b) => b.price - a.price);
+    else if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+
+    document.getElementById('product-count').textContent = filtered.length;
+    const grid = document.getElementById('products-grid');
+    const noResults = document.getElementById('no-results');
+
+    if (filtered.length === 0) {
+        grid.innerHTML = '';
+        noResults.classList.remove('hidden');
+    } else {
+        noResults.classList.add('hidden');
+        grid.innerHTML = filtered.map(p => `
+            <div class="product-card bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-gray-100">
+                <div class="relative overflow-hidden">
+                    <img src="${p.image}" alt="${p.name}" class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500">
+                    ${p.discount ? `<div class="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">-${p.discount}%</div>` : ''}
+                    <button onclick='addToCart(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="absolute bottom-3 right-3 bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+                        <i class="fas fa-shopping-cart"></i>
+                    </button>
+                </div>
+                <div class="p-5">
+                    <div class="flex items-center gap-1 mb-2">
+                        ${[...Array(5)].map((_, i) => `<i class="fas fa-star text-xs ${i < p.rating ? 'text-yellow-400' : 'text-gray-200'}"></i>`).join('')}
+                        <span class="text-xs text-gray-500 ml-1">(${p.reviews})</span>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 text-lg mb-1">${p.name}</h3>
+                    <p class="text-gray-500 text-sm mb-3 line-clamp-2">${p.desc}</p>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-2xl font-bold text-blue-600">$${p.price}</span>
+                            ${p.originalPrice ? `<span class="text-sm text-gray-400 line-through ml-2">$${p.originalPrice}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+}
+
+// Chatbot
+function toggleChat() {
+    const win = document.getElementById('chat-window');
+    const btn = document.getElementById('chat-btn');
+    if (win.classList.contains('chat-closed')) { win.classList.remove('chat-closed'); win.classList.add('chat-open'); btn.classList.add('hidden'); }
+    else { win.classList.remove('chat-open'); win.classList.add('chat-closed'); btn.classList.remove('hidden'); }
+}
+function getBotResponse(msg) {
+    const m = msg.toLowerCase();
+    if (m.includes('price') || m.includes('cost')) return 'Our products range from $10 to $500. You can filter by price on the shop page!';
+    if (m.includes('shipping') || m.includes('delivery')) return 'We offer free shipping on orders over $50. Standard delivery takes 3-5 business days.';
+    if (m.includes('return') || m.includes('refund')) return 'We have a 30-day return policy. Items must be unused and in original packaging.';
+    if (m.includes('contact') || m.includes('support')) return 'You can reach us at support@shophub.com or call 1-800-SHOPHUB.';
+    if (m.includes('hello') || m.includes('hi')) return 'Hello! Welcome to our store. What can I help you with today?';
+    if (m.includes('product') || m.includes('item')) return 'We have a wide range of products! Check out our shop page to browse categories.';
+    return "I'm not sure about that. You can contact our support team at support@shophub.com for more help!";
+}
+function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const container = document.getElementById('chat-messages');
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    container.innerHTML += `<div class="flex justify-end"><div class="max-w-[80%] bg-blue-500 text-white rounded-2xl rounded-br-none px-4 py-2"><p class="text-sm">${text}</p><p class="text-xs text-blue-100 mt-1">${time}</p></div></div>`;
+    input.value = '';
+    container.scrollTop = container.scrollHeight;
+    const typingId = 'typing-' + Date.now();
+    container.innerHTML += `<div id="${typingId}" class="flex justify-start"><div class="bg-white rounded-2xl rounded-bl-none px-4 py-3 shadow-sm border border-gray-100"><div class="flex gap-1"><div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div><div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div><div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div></div></div></div>`;
+    container.scrollTop = container.scrollHeight;
+    setTimeout(() => {
+        document.getElementById(typingId)?.remove();
+        const response = getBotResponse(text);
+        container.innerHTML += `<div class="flex justify-start"><div class="max-w-[80%] bg-white text-gray-800 rounded-2xl rounded-bl-none px-4 py-2 shadow-sm border border-gray-100"><p class="text-sm">${response}</p><p class="text-xs text-gray-400 mt-1">${time}</p></div></div>`;
+        container.scrollTop = container.scrollHeight;
+    }, 1000);
+}
+function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+
+renderCategories();
+applyFilters();
+updateCartBadge();
+</script>
+</body>
+</html>
